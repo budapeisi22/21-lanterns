@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>21 Lanterns — a card duel of nerve and light</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🏮%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="fireflies" aria-hidden="true"></canvas>
+<div class="moon-glow" aria-hidden="true"></div>
+
+<main id="table" aria-label="21 Lanterns card table">
+  <header id="masthead">
+    <div class="brand">
+      <span class="brand-lantern" aria-hidden="true">🏮</span>
+      <div>
+        <h1>21 <em>Lanterns</em></h1>
+        <p>Out-draw the Lantern Spirit. First to light three lanterns takes the night.</p>
+      </div>
+    </div>
+    <div class="scoreboard" aria-label="Match score">
+      <div class="score-side">
+        <span class="score-name">You</span>
+        <span class="lantern-row" id="player-lanterns" aria-label="Your lanterns"></span>
+      </div>
+      <div class="score-mid">
+        <span id="round-label">Round 1</span>
+        <strong id="score-label">0 — 0</strong>
+        <span class="first-to">first to 3</span>
+      </div>
+      <div class="score-side">
+        <span class="score-name">Spirit</span>
+        <span class="lantern-row" id="spirit-lanterns" aria-label="Spirit lanterns"></span>
+      </div>
+    </div>
+    <button id="mute" class="ghost-btn" type="button" aria-label="Toggle sound">🔊 Sound</button>
+  </header>
+
+  <section class="seat spirit-seat" aria-label="Lantern Spirit hand">
+    <div class="seat-head">
+      <div class="avatar" id="spirit-face" aria-hidden="true">👻</div>
+      <div>
+        <h2>The Lantern Spirit</h2>
+        <p id="spirit-mood">Mood: Curious — it is watching your hands.</p>
+      </div>
+      <div class="total-badge"><span>Spirit total</span><strong id="spirit-total">?</strong></div>
+    </div>
+    <div class="hand" id="spirit-hand"></div>
+  </section>
+
+  <section id="felt" aria-label="Deck and round information">
+    <div class="deck-pile" aria-hidden="true">
+      <div class="deck-card deck-back-a"></div>
+      <div class="deck-card deck-back-b"></div>
+      <div class="deck-card deck-face">🏮</div>
+    </div>
+    <div class="felt-copy">
+      <p id="message" role="status" aria-live="polite">The lanterns are lit. Your move.</p>
+      <p id="omen" aria-live="polite"></p>
+      <div class="risk-row">
+        <span>Burst risk on next draw</span>
+        <div class="risk-track"><div id="risk-fill"></div></div>
+        <strong id="risk-label">—</strong>
+      </div>
+    </div>
+    <div class="felt-stats">
+      <div><span>Deck</span><strong id="deck-count">0</strong></div>
+      <div><span>Glow ✦</span><strong id="glow-count">2</strong></div>
+      <div><span>Kindling</span><strong id="kindling-label">none</strong></div>
+    </div>
+  </section>
+
+  <section class="seat player-seat" aria-label="Your hand">
+    <div class="seat-head">
+      <div class="avatar player-avatar" aria-hidden="true">🧑</div>
+      <div>
+        <h2>Your hand</h2>
+        <p id="player-note">Draw toward 21 — over 21 and your lanterns burst.</p>
+      </div>
+      <div class="total-badge player-badge"><span>Your total</span><strong id="player-total">0</strong></div>
+    </div>
+    <div class="hand" id="player-hand"></div>
+    <div class="controls">
+      <button id="draw-btn" class="action draw" type="button">🏮 Draw <kbd>H</kbd></button>
+      <button id="stand-btn" class="action stand" type="button">✋ Stand <kbd>S</kbd></button>
+      <button id="peek-btn" class="action token" type="button">🌙 Peek · 1 ✦ <kbd>P</kbd></button>
+      <button id="rewind-btn" class="action token" type="button">↩ Rewind · 2 ✦ <kbd>R</kbd></button>
+      <button id="next-btn" class="action next" type="button" hidden>Next round <kbd>Enter</kbd></button>
+    </div>
+  </section>
+
+  <footer id="codex">
+    <span><b>⭐ Star</b> counts 1 or 11</span>
+    <span><b>🌙 Moon</b> peeks at the next card</span>
+    <span><b>🛡️ Shield</b> cuts 5 off a burst, once</span>
+    <span><b>Kindling</b> a suit pair scores +2, a triple +4 (never bursts you)</span>
+    <span><b>Glow ✦</b> win rounds to earn it, spend it to peek or rewind</span>
+  </footer>
+</main>
+
+<div class="veil" id="title-veil">
+  <div class="sheet title-sheet">
+    <div class="title-lanterns" aria-hidden="true"><span>🏮</span><span class="big">🏮</span><span>🏮</span></div>
+    <h2>21 <em>Lanterns</em></h2>
+    <p class="tagline">A duel of nerve against the Lantern Spirit.</p>
+    <p>Draw lantern cards toward <strong>21</strong>. One point too many and they burst.
+       Stars bend their value, Moons reveal the future, Shields forgive one mistake —
+       and matching suits kindle bonus light. <strong>First to win 3 rounds</strong> lights the whole sky.</p>
+    <div class="showcase" aria-hidden="true">
+      <div class="mini-card ember"><b>9</b><span>🔥</span><small>Ember</small></div>
+      <div class="mini-card star"><b>1/11</b><span>⭐</span><small>Star</small></div>
+      <div class="mini-card moon"><b>0</b><span>🌙</span><small>Moon · peek</small></div>
+      <div class="mini-card shield"><b>0</b><span>🛡️</span><small>Shield · −5</small></div>
+      <div class="mini-card wave"><b>7</b><span>🌊</span><small>Wave</small></div>
+    </div>
+    <button id="start-btn" class="action draw huge" type="button">Light the first lantern →</button>
+    <p class="keys">Mouse, or keyboard: <kbd>H</kbd> draw · <kbd>S</kbd> stand · <kbd>P</kbd> peek · <kbd>R</kbd> rewind</p>
+  </div>
+</div>
+
+<div class="veil" id="end-veil" hidden>
+  <div class="sheet end-sheet">
+    <div class="end-icon" id="end-icon" aria-hidden="true">🎉</div>
+    <h2 id="end-title">You win the night!</h2>
+    <p class="end-score" id="end-score"></p>
+    <p id="end-text"></p>
+    <div class="lantern-row end-lanterns" id="end-lanterns" aria-hidden="true"></div>
+    <button id="restart-btn" class="action draw huge" type="button">Play again ↻</button>
+    <p class="keys">Press <kbd>Enter</kbd> for a rematch</p>
+  </div>
+</div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
